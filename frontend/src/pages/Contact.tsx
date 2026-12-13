@@ -18,7 +18,7 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
+    <div className="pt-10 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
       <div className="max-w-5xl mx-auto px-6 space-y-12">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">

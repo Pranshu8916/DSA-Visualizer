@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, BookOpen, Clock, ArrowRight, User } from 'lucide-react';
 
 export const Blogs: React.FC = () => {
@@ -68,7 +69,7 @@ export const Blogs: React.FC = () => {
   });
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
+    <div className="pt-10 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
       <div className="max-w-6xl mx-auto px-6 space-y-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -117,9 +118,10 @@ export const Blogs: React.FC = () => {
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredArticles.map(article => (
-            <div
+            <Link
               key={article.id}
-              className="bg-white border border-[#9BC8FF]/50 rounded-2xl p-7 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+              to={article.link}
+              className="bg-white border border-[#9BC8FF]/50 rounded-2xl p-6 sm:p-7 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B78C8]"
             >
               <div>
                 <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
@@ -150,7 +152,7 @@ export const Blogs: React.FC = () => {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

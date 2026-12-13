@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { EducationalPanel } from '../components/EducationalPanel';
-import { GitCommit, RefreshCw, ArrowRight } from 'lucide-react';
+import { CollapsibleHistory } from '../components/CollapsibleHistory';
+import { GitCommit, RefreshCw, ArrowRight, Plus, Trash2, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface NodeItem {
@@ -18,32 +19,35 @@ export const LinkedListVisualizer: React.FC = () => {
   const [inputValue, setInputValue] = useState<string>('');
   const [indexValue, setIndexValue] = useState<string>('0');
   const [searchVal, setSearchVal] = useState<string>('');
-  
-  // Search state
+  const [feedback, setFeedback] = useState<string>('');
+
   const [inspectingIdx, setInspectingIdx] = useState<number | null>(null);
   const [foundIdx, setFoundIdx] = useState<number | null>(null);
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const [logs, setLogs] = useState<string[]>(['Linked List initialized with: [12 -> 99 -> 37]']);
 
-  // Insert Operations
   const insertNode = (position: 'head' | 'tail' | 'index') => {
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim()) {
+      setFeedback('Enter a node value to insert.');
+      return;
+    }
 
     if (list.length >= 8) {
-      alert("Maximum capacity is 8 nodes to ensure responsive rendering.");
+      setFeedback('Maximum capacity is 8 nodes for clear rendering.');
       return;
     }
 
     const newNode: NodeItem = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).slice(2, 11),
       value: inputValue.trim(),
     };
 
+    setFeedback('');
     setInspectingIdx(null);
     setFoundIdx(null);
 
-    let updatedList = [...list];
+    const updatedList = [...list];
     let logMsg = '';
 
     if (position === 'head') {
@@ -55,7 +59,7 @@ export const LinkedListVisualizer: React.FC = () => {
     } else {
       const idx = parseInt(indexValue, 10);
       if (isNaN(idx) || idx < 0 || idx > list.length) {
-        alert(`Invalid Index. Must be between 0 and ${list.length}`);
+        setFeedback(`Invalid insert index. Enter 0 to ${list.length}.`);
         return;
       }
       updatedList.splice(idx, 0, newNode);
@@ -67,61 +71,60 @@ export const LinkedListVisualizer: React.FC = () => {
     setInputValue('');
   };
 
-  // Delete Operations
   const deleteNode = (position: 'head' | 'tail' | 'index') => {
     if (list.length === 0) {
-      alert("List is empty! Nothing to delete.");
+      setFeedback('List is empty! Nothing to delete.');
       return;
     }
 
+    setFeedback('');
     setInspectingIdx(null);
     setFoundIdx(null);
 
-    let updatedList = [...list];
+    const updatedList = [...list];
     let logMsg = '';
 
     if (position === 'head') {
       const deletedVal = list[0].value;
       updatedList.shift();
-      logMsg = `Deleted head node containing '${deletedVal}'`;
+      logMsg = `Deleted head node '${deletedVal}'`;
     } else if (position === 'tail') {
       const deletedVal = list[list.length - 1].value;
       updatedList.pop();
-      logMsg = `Deleted tail node containing '${deletedVal}'`;
+      logMsg = `Deleted tail node '${deletedVal}'`;
     } else {
       const idx = parseInt(indexValue, 10);
       if (isNaN(idx) || idx < 0 || idx >= list.length) {
-        alert(`Invalid Index. Must be between 0 and ${list.length - 1}`);
+        setFeedback(`Invalid delete index. Enter 0 to ${list.length - 1}.`);
         return;
       }
       const deletedVal = list[idx].value;
       updatedList.splice(idx, 1);
-      logMsg = `Deleted node at index ${idx} containing '${deletedVal}'`;
+      logMsg = `Deleted node at index ${idx} ('${deletedVal}')`;
     }
 
     setList(updatedList);
     setLogs((prev) => [logMsg, ...prev]);
   };
 
-  // Search Operation (Iterative simulation)
   const searchNode = async () => {
     if (!searchVal.trim()) return;
     if (list.length === 0) {
-      alert("List is empty!");
+      setFeedback('List is empty!');
       return;
     }
 
+    setFeedback('');
     setIsSearching(true);
     setInspectingIdx(null);
     setFoundIdx(null);
-    setLogs((prev) => [`Searching for value '${searchVal.trim()}'...`, ...prev]);
+    setLogs((prev) => [`Searching for '${searchVal.trim()}'...`, ...prev]);
 
     const targetVal = searchVal.trim();
     let found = false;
 
     for (let i = 0; i < list.length; i++) {
       setInspectingIdx(i);
-      // Wait for a delay to simulate search stepping
       await new Promise((resolve) => setTimeout(resolve, 600));
 
       if (list[i].value === targetVal) {
@@ -133,257 +136,305 @@ export const LinkedListVisualizer: React.FC = () => {
     }
 
     if (!found) {
+      setFeedback(`Value '${targetVal}' not found in the list.`);
       setLogs((prev) => [`Value '${targetVal}' not found in the list`, ...prev]);
-      alert(`Value '${targetVal}' not found.`);
     }
 
     setIsSearching(false);
-    
-    // Clear highlight after 2 seconds
+
     setTimeout(() => {
       setInspectingIdx(null);
       setFoundIdx(null);
     }, 2000);
   };
 
-  // Reverse list in place
   const reverseList = () => {
     if (list.length <= 1) return;
-    
+
+    setFeedback('');
     setInspectingIdx(null);
     setFoundIdx(null);
 
     const reversed = [...list].reverse();
     setList(reversed);
-    setLogs((prev) => [`Reversed the Linked List in-place`, ...prev]);
+    setLogs((prev) => ['Reversed the Linked List in-place', ...prev]);
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            <GitCommit className="w-6 h-6 text-brand-500" />
-            Linked List Visualizer
-          </h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Build and manipulate a singly linked list. Nodes point sequentially towards NULL.
-          </p>
+    <div className="space-y-3 max-w-7xl mx-auto">
+      {/* Compact One-Line Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 px-4 py-2.5 rounded-2xl shadow-sm">
+        <div className="flex items-center gap-2">
+          <GitCommit className="w-5 h-5 text-[#3B78C8]" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-[#1A2340]">Linked List Visualizer</h2>
         </div>
+        <span className="text-xs font-semibold text-slate-500">
+          Nodes: <span className="font-mono font-bold text-[#3B78C8]">{list.length} / 8</span>
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Left Side: Operations */}
-        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-6 lg:col-span-1">
-          {/* Insertion controls */}
-          <div className="space-y-3">
-            <h3 className="font-bold text-slate-700 text-xs uppercase tracking-wider">Insert</h3>
-            <div className="flex gap-2">
+      {/* Main Shared Layout: 300px Left Controls | Centre Canvas + Collapsible History */}
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
+        {/* Left Controls (300px on desktop, below canvas on mobile) */}
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm space-y-3.5 order-2 lg:order-1">
+          {/* Labeled Value & Index Inputs */}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <label
+                htmlFor="ll-value-input"
+                className="block text-[11px] uppercase font-bold text-slate-600"
+              >
+                Node Value
+              </label>
               <input
+                id="ll-value-input"
                 type="text"
-                placeholder="Value"
+                placeholder="e.g. 42"
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                className="w-20 bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-2 py-2 outline-none focus:border-brand-500"
-              />
-              <input
-                type="number"
-                placeholder="Idx"
-                value={indexValue}
-                onChange={(e) => setIndexValue(e.target.value)}
-                className="w-14 bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-2 py-2 outline-none focus:border-brand-500"
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                  if (feedback) setFeedback('');
+                }}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-2.5 py-2 outline-none focus:border-[#3B78C8]"
               />
             </div>
-            <div className="grid grid-cols-3 gap-1.5 pt-1">
-              <button
-                onClick={() => insertNode('head')}
-                className="bg-brand-500 hover:bg-brand-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
+
+            <div className="space-y-1">
+              <label
+                htmlFor="ll-index-input"
+                className="block text-[11px] uppercase font-bold text-slate-600"
               >
-                + Head
-              </button>
-              <button
-                onClick={() => insertNode('tail')}
-                className="bg-brand-500 hover:bg-brand-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
-              >
-                + Tail
-              </button>
-              <button
-                onClick={() => insertNode('index')}
-                className="bg-brand-500 hover:bg-brand-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
-                title="Insert at custom index"
-              >
-                + Index
-              </button>
+                Index (0–{list.length})
+              </label>
+              <input
+                id="ll-index-input"
+                type="number"
+                min={0}
+                max={list.length}
+                placeholder="0"
+                value={indexValue}
+                onChange={(e) => {
+                  setIndexValue(e.target.value);
+                  if (feedback) setFeedback('');
+                }}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-2.5 py-2 outline-none focus:border-[#3B78C8]"
+              />
             </div>
           </div>
 
-          <hr className="border-slate-150" />
-
-          {/* Delete controls */}
-          <div className="space-y-2">
-            <h3 className="font-bold text-slate-700 text-xs uppercase tracking-wider">Delete</h3>
+          {/* Insert Actions (Blue main action) */}
+          <div className="space-y-1.5">
+            <span className="block text-[11px] uppercase font-bold text-slate-600">Insert</span>
             <div className="grid grid-cols-3 gap-1.5">
               <button
-                onClick={() => deleteNode('head')}
-                className="bg-rose-500 hover:bg-rose-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
+                type="button"
+                onClick={() => insertNode('head')}
+                className="bg-[#3B78C8] hover:bg-[#2C63AC] text-white text-[11px] py-2 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
               >
-                Head
+                <Plus className="w-3 h-3" aria-hidden="true" /> Head
               </button>
               <button
-                onClick={() => deleteNode('tail')}
-                className="bg-rose-500 hover:bg-rose-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
+                type="button"
+                onClick={() => insertNode('tail')}
+                className="bg-[#3B78C8] hover:bg-[#2C63AC] text-white text-[11px] py-2 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
               >
-                Tail
+                <Plus className="w-3 h-3" aria-hidden="true" /> Tail
               </button>
               <button
-                onClick={() => deleteNode('index')}
-                className="bg-rose-500 hover:bg-rose-600 text-white text-[10px] py-1.5 rounded-lg font-bold transition-all"
+                type="button"
+                onClick={() => insertNode('index')}
+                className="bg-[#3B78C8] hover:bg-[#2C63AC] text-white text-[11px] py-2 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
               >
-                Index
+                <Plus className="w-3 h-3" aria-hidden="true" /> Index
               </button>
             </div>
           </div>
 
-          <hr className="border-slate-150" />
+          {/* Delete Actions (Red outline) */}
+          <div className="space-y-1.5">
+            <span className="block text-[11px] uppercase font-bold text-slate-600">Delete</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => deleteNode('head')}
+                className="bg-white border border-rose-500 hover:bg-rose-50 text-rose-600 text-[11px] py-1.5 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" aria-hidden="true" /> Head
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteNode('tail')}
+                className="bg-white border border-rose-500 hover:bg-rose-50 text-rose-600 text-[11px] py-1.5 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" aria-hidden="true" /> Tail
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteNode('index')}
+                className="bg-white border border-rose-500 hover:bg-rose-50 text-rose-600 text-[11px] py-1.5 rounded-xl font-bold flex items-center justify-center gap-0.5 transition cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" aria-hidden="true" /> Index
+              </button>
+            </div>
+          </div>
 
-          {/* Search control */}
-          <div className="space-y-2">
-            <h3 className="font-bold text-slate-700 text-xs uppercase tracking-wider">Search Node</h3>
+          {/* Search Input (Labeled) */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              searchNode();
+            }}
+            className="space-y-1.5"
+          >
+            <label
+              htmlFor="ll-search-input"
+              className="block text-[11px] uppercase font-bold text-slate-600"
+            >
+              Search Node Value
+            </label>
             <div className="flex gap-2">
               <input
+                id="ll-search-input"
                 type="text"
                 placeholder="Target value"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
-                className="flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2 outline-none focus:border-brand-500"
+                className="flex-1 min-w-0 bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2 outline-none focus:border-[#3B78C8]"
               />
               <button
-                onClick={searchNode}
+                type="submit"
                 disabled={isSearching}
-                className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-3 py-2 rounded-xl text-xs font-bold"
+                className="bg-[#3B78C8] hover:bg-[#2C63AC] disabled:opacity-50 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 transition cursor-pointer"
               >
-                Search
+                <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                Find
               </button>
             </div>
-          </div>
+          </form>
 
-          <hr className="border-slate-150" />
-
-          {/* Special reverse action */}
+          {/* Secondary Action (Grey outline) */}
           <button
+            type="button"
             onClick={reverseList}
-            className="w-full flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 py-2 rounded-xl text-slate-700 font-bold text-xs transition-all"
+            className="w-full flex items-center justify-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-50 py-2 rounded-xl text-slate-700 font-semibold text-xs transition cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             Reverse List
           </button>
 
-          <hr className="border-slate-150" />
-
-          {/* Logs */}
-          <div>
-            <h3 className="font-bold text-slate-700 text-xs uppercase tracking-wider mb-2">History</h3>
-            <div className="bg-slate-50 border border-slate-150 rounded-xl p-3 h-32 overflow-y-auto space-y-1.5 text-xs font-mono">
-              {logs.map((log, index) => (
-                <div key={index} className="text-slate-655">
-                  &gt; {log}
-                </div>
-              ))}
-            </div>
-          </div>
+          {feedback && (
+            <p role="alert" className="text-[11px] font-semibold text-rose-600">
+              {feedback}
+            </p>
+          )}
         </div>
 
-        {/* Right Side: Linked List visualization canvas */}
-        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm lg:col-span-3 flex items-center justify-start overflow-x-auto min-h-[350px] relative select-none scrollbar-none">
-          
-          <div className="flex items-center gap-1.5 min-w-max px-4">
-            <AnimatePresence initial={false}>
-              {list.map((node, idx) => {
-                const isInspecting = inspectingIdx === idx;
-                const isFound = foundIdx === idx;
-                const isHead = idx === 0;
-                const isTail = idx === list.length - 1;
-
-                let nodeColor = 'bg-brand-50 border-brand-200 text-brand-700';
-                
-                if (isFound) {
-                  nodeColor = 'bg-emerald-500 border-emerald-600 text-white scale-110 shadow-lg';
-                } else if (isInspecting) {
-                  nodeColor = 'bg-amber-500 border-amber-600 text-white scale-110 shadow-lg';
-                }
-
-                return (
-                  <React.Fragment key={node.id}>
-                    {/* Node Visual Box */}
-                    <motion.div
-                      layout
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-                      className={`relative flex flex-col items-center`}
-                    >
-                      {/* Position Label pointers */}
-                      <div className="h-6 flex items-center justify-center">
-                        {isHead && (
-                          <span className="text-[9px] font-black uppercase text-brand-500 tracking-wider">
-                            HEAD
-                          </span>
-                        )}
-                        {!isHead && isTail && (
-                          <span className="text-[9px] font-black uppercase text-indigo-400 tracking-wider">
-                            TAIL
-                          </span>
-                        )}
-                      </div>
-
-                      {/* The Box */}
-                      <div className={`w-16 h-16 rounded-xl border-2 flex flex-col items-center justify-center font-bold font-mono transition-all duration-300 ${nodeColor}`}>
-                        <span className="text-sm">{node.value}</span>
-                        {/* Memory pointer representation */}
-                        <div className="w-full border-t border-slate-200 text-[8px] font-bold text-slate-400 flex justify-center py-0.5 uppercase tracking-wide">
-                          next
-                        </div>
-                      </div>
-
-                      {/* Index counter */}
-                      <span className="text-[10px] text-slate-400 font-bold font-mono mt-1">
-                        [{idx}]
-                      </span>
-                    </motion.div>
-
-                    {/* SVG Pointer Arrow */}
-                    {!isTail && (
-                      <motion.div
-                        layout
-                        initial={{ opacity: 0, scaleX: 0 }}
-                        animate={{ opacity: 1, scaleX: 1 }}
-                        exit={{ opacity: 0, scaleX: 0 }}
-                        className="flex items-center text-slate-350 px-1"
-                      >
-                        <ArrowRight className="w-6 h-6 animate-pulse" />
-                      </motion.div>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </AnimatePresence>
-
-            {/* Last pointer pointing to NULL */}
-            {list.length > 0 ? (
-              <div className="flex items-center text-slate-350 px-1">
-                <ArrowRight className="w-6 h-6" />
-                <div className="w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center text-[10px] font-extrabold text-slate-400 bg-slate-50">
-                  NULL
-                </div>
+        {/* Centre Canvas + Collapsible History (First on Mobile) */}
+        <div className="space-y-3 order-1 lg:order-2 min-w-0">
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[385px]">
+            {/* Colour Legend */}
+            <div className="flex flex-wrap items-center gap-4 pb-2.5 border-b border-slate-100 text-xs font-medium">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded bg-white border-2 border-[#3B78C8]"></span>
+                <span className="text-slate-600">Node</span>
               </div>
-            ) : (
-              <div className="text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                List is Empty (No Head)
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded bg-amber-500"></span>
+                <span className="text-slate-600">Inspecting</span>
               </div>
-            )}
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded bg-emerald-500"></span>
+                <span className="text-slate-600">Match Found</span>
+              </div>
+            </div>
+
+            {/* Centred Linked List Canvas */}
+            <div className="flex-1 flex items-center justify-center overflow-x-auto py-4">
+              <div className="flex items-center justify-center gap-1.5 min-w-max px-4">
+                <AnimatePresence initial={false}>
+                  {list.map((node, idx) => {
+                    const isInspecting = inspectingIdx === idx;
+                    const isFound = foundIdx === idx;
+                    const isHead = idx === 0;
+                    const isTail = idx === list.length - 1;
+
+                    let nodeColor = 'bg-white border-[#3B78C8] text-[#1A2340]';
+                    if (isFound) {
+                      nodeColor = 'bg-emerald-500 border-emerald-600 text-white scale-105 shadow-lg';
+                    } else if (isInspecting) {
+                      nodeColor = 'bg-amber-500 border-amber-600 text-white scale-105 shadow-lg';
+                    }
+
+                    return (
+                      <React.Fragment key={node.id}>
+                        <motion.div
+                          layout
+                          initial={{ scale: 0.6, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.6, opacity: 0 }}
+                          transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                          className="relative flex flex-col items-center"
+                        >
+                          <div className="h-5 flex items-center justify-center">
+                            {isHead && (
+                              <span className="text-[9px] font-black uppercase text-[#3B78C8] tracking-wider">
+                                HEAD
+                              </span>
+                            )}
+                            {!isHead && isTail && (
+                              <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider">
+                                TAIL
+                              </span>
+                            )}
+                          </div>
+
+                          <div
+                            className={`w-16 h-16 rounded-xl border-2 flex flex-col items-center justify-center font-bold font-mono transition-all duration-300 ${nodeColor}`}
+                          >
+                            <span className="text-sm">{node.value}</span>
+                            <div
+                              className={`w-full border-t text-[8px] font-bold flex justify-center py-0.5 uppercase tracking-wide ${
+                                isFound || isInspecting
+                                  ? 'border-white/30 text-white/80'
+                                  : 'border-[#9BC8FF]/60 text-slate-400'
+                              }`}
+                            >
+                              next
+                            </div>
+                          </div>
+
+                          <span className="text-[10px] text-slate-400 font-bold font-mono mt-1">
+                            [{idx}]
+                          </span>
+                        </motion.div>
+
+                        {!isTail && (
+                          <div className="flex items-center text-[#3B78C8] px-1">
+                            <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </AnimatePresence>
+
+                {list.length > 0 ? (
+                  <div className="flex items-center text-slate-400 px-1 gap-1">
+                    <ArrowRight className="w-5 h-5 text-[#3B78C8]" aria-hidden="true" />
+                    <div className="w-12 h-12 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] font-extrabold text-slate-500 bg-slate-50">
+                      NULL
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                    List is Empty (No Head)
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
+
+          <CollapsibleHistory logs={logs} title="Action History" />
         </div>
       </div>
 

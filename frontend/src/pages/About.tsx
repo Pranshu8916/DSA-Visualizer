@@ -3,7 +3,7 @@ import { Info, Code2, Cpu, Zap, Globe, ShieldCheck } from 'lucide-react';
 
 export const About: React.FC = () => {
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
+    <div className="pt-10 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340]">
       <div className="max-w-5xl mx-auto px-6 space-y-12">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -46,7 +46,7 @@ export const About: React.FC = () => {
           </div>
 
           <div className="bg-white border border-[#9BC8FF]/50 p-7 rounded-2xl shadow-sm space-y-3">
-            <Code2 className="w-8 h-8 text-purple-500" />
+            <Code2 className="w-8 h-8 text-[#3B78C8]" />
             <h3 className="text-lg font-bold text-[#1A2340]">Adjustable Speed Controls</h3>
             <p className="text-xs text-[#1A2340]/70 leading-relaxed font-medium">
               Pause, step forward, step backward, adjust execution speed (100ms to 1500ms), and monitor pointers live.
@@ -54,7 +54,7 @@ export const About: React.FC = () => {
           </div>
 
           <div className="bg-white border border-[#9BC8FF]/50 p-7 rounded-2xl shadow-sm space-y-3">
-            <Globe className="w-8 h-8 text-emerald-500" />
+            <Globe className="w-8 h-8 text-[#3B78C8]" />
             <h3 className="text-lg font-bold text-[#1A2340]">Responsive & Modern</h3>
             <p className="text-xs text-[#1A2340]/70 leading-relaxed font-medium">
               Seamlessly optimized for desktop, tablet, and mobile browsers.

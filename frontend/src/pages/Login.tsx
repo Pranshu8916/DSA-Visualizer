@@ -20,7 +20,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="pt-32 pb-20 min-h-screen bg-[#F8FBFF] text-[#1A2340] flex items-center justify-center px-6">
+    <div className="py-12 min-h-[calc(100vh-4rem)] bg-[#F8FBFF] text-[#1A2340] flex items-center justify-center px-6">
       <div className="w-full max-w-md bg-white border border-[#9BC8FF]/50 rounded-3xl p-8 shadow-xl space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">

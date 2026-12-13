@@ -18,6 +18,7 @@ export const fetchAlgorithms = async (): Promise<AlgorithmSummary[]> => {
       { id: 'insertion-sort', name: 'Insertion Sort', category: 'Sorting' },
       { id: 'merge-sort', name: 'Merge Sort', category: 'Sorting' },
       { id: 'quick-sort', name: 'Quick Sort', category: 'Sorting' },
+      { id: 'heap-sort', name: 'Heap Sort', category: 'Sorting' },
       { id: 'linear-search', name: 'Linear Search', category: 'Searching' },
       { id: 'binary-search', name: 'Binary Search', category: 'Searching' },
       { id: 'stack', name: 'Stack', category: 'Data Structures' },
@@ -86,6 +87,14 @@ const getLocalMockData = (id: string): Algorithm | null => {
       timeComplexity: { best: "O(n log n)", average: "O(n log n)", worst: "O(n²)" },
       spaceComplexity: "O(log n)",
       pseudocode: `procedure quickSort(A, low, high)\n    if low < high then\n        pivotIndex := partition(A, low, high)\n        quickSort(A, low, pivotIndex - 1)\n        quickSort(A, pivotIndex + 1, high)\n    end if\nend procedure`
+    },
+    "heap-sort": {
+      name: "Heap Sort",
+      category: "Sorting",
+      description: "Heap Sort is a comparison-based sorting algorithm that builds a binary Max-Heap from the array, then repeatedly extracts the maximum root element and places it at the end of the array while restoring the heap property.",
+      timeComplexity: { best: "O(n log n)", average: "O(n log n)", worst: "O(n log n)" },
+      spaceComplexity: "O(1)",
+      pseudocode: `procedure heapSort(A)\n    buildMaxHeap(A)\n    for i := length(A) - 1 downto 1 do\n        swap(A[0], A[i])\n        heapify(A, i, 0)\n    end for\nend procedure`
     },
     "linear-search": {
       name: "Linear Search",
